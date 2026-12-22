@@ -68,7 +68,10 @@ import type {
   ToolSchema,
 } from "@/tools/tool-context-retention";
 import * as contextRetention from "@/tools/tool-context-retention";
-import { getToolExecutionError } from "@/tools/tool-execution-policy";
+import {
+  filterExternalToolsByRuntimeContext,
+  getToolExecutionError,
+} from "@/tools/tool-execution-policy";
 import { trackToolOutcome } from "@/tools/tool-outcome-telemetry";
 import { dispatch } from "./impl/dispatch";
 import { APPROVED_WORKSPACE } from "./impl/trust-workspace";
@@ -266,26 +269,6 @@ function filterMemoryToolByMemoryFormat(
   const filtered = new Map(registry);
   filtered.delete("Memory");
   return filtered;
-}
-
-function filterExternalToolsByRuntimeContext(
-  externalTools: Map<string, ExternalToolDefinition>,
-  runtimeContext: RuntimeContextSnapshot,
-  scopeAgentId: string | null = runtimeContext.agentId ?? null,
-): Map<string, ExternalToolDefinition> {
-  return new Map(
-    Array.from(externalTools.entries()).filter(([, tool]) => {
-      const matchesRuntime =
-        !tool.runtime ||
-        ((tool.runtime.agentId ?? null) === scopeAgentId &&
-          tool.runtime.conversationId === runtimeContext.conversationId);
-      const matchesConnection =
-        tool.connectionId === undefined ||
-        tool.connectionId === runtimeContext.connectionId ||
-        tool.runtime !== undefined;
-      return matchesRuntime && matchesConnection;
-    }),
-  );
 }
 
 function filterModToolsByClientAllowlist(
@@ -559,7 +542,9 @@ export function getExternalToolDefinition(
 export function getExternalToolsAsClientTools(): ClientTool[] {
   return Array.from(
     selectModelFacingExternalTools(
-      filterExternalToolsByRuntimeContext(getExternalToolsRegistry(), {}),
+      filterExternalToolsByRuntimeContext(getExternalToolsRegistry(), {
+        executionSettings: getRuntimeContext()?.executionSettings,
+      }),
     ).values(),
   ).map((tool) => ({
     name: tool.name,
@@ -590,7 +575,9 @@ export function getClientToolsFromRegistry(): ClientTool[] {
   return serializeClientTools(
     filterMemoryToolByMemoryFormat(toolRegistry, undefined),
     selectModelFacingExternalTools(
-      filterExternalToolsByRuntimeContext(getExternalToolsRegistry(), {}),
+      filterExternalToolsByRuntimeContext(getExternalToolsRegistry(), {
+        executionSettings: getRuntimeContext()?.executionSettings,
+      }),
     ),
     getAvailableModToolsRegistry(),
     getServerToolName,

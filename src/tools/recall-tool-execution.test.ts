@@ -4,6 +4,8 @@ import { runWithRuntimeContext } from "@/runtime-context";
 import {
   executeTool,
   prepareToolExecutionContextForSpecificTools,
+  registerExternalTools,
+  unregisterExternalTools,
 } from "@/tools/manager";
 import { prepareToolExecutionContextForResolvedTarget } from "@/tools/toolset";
 
@@ -92,4 +94,58 @@ test("Codex recall can execute exec_command and rejects apply_patch", async () =
       });
     },
   );
+});
+
+test("forked tools expose only permitted external definitions without changing the parent", async () => {
+  const tool = {
+    name: "lookup_record",
+    registrationKey: "connection:lookup_record",
+    description: "Look up a record",
+    parameters: { type: "object" },
+    parallelSafe: true,
+    executor: async () => ({
+      content: [{ type: "text", text: "found" }],
+      isError: false,
+    }),
+  };
+  registerExternalTools([tool]);
+  try {
+    const prepare = (runtime_allowed_tools?: string[]) =>
+      prepareToolExecutionContextForSpecificTools(
+        ["Bash", "Read", "CodeMode"],
+        {
+          runtimeContext: {
+            executionSettings: {
+              runtime_allowed_tools,
+              allowed_tools: [],
+              disallowed_tools: [],
+              disable_memory_guard: false,
+            },
+          },
+        },
+      );
+    const restricted = await prepare(["Bash", "Read"]);
+    expect(JSON.stringify(restricted.clientTools)).not.toContain(tool.name);
+    const denied = await executeTool(
+      tool.name,
+      {},
+      { toolContextId: restricted.contextId },
+    );
+    expect(denied.status).toBe("error");
+    expect(denied.toolReturn).toContain("not allowed");
+    for (const prepared of [await prepare([tool.name]), await prepare()]) {
+      expect(prepared.clientTools.map((t) => t.name)).toContain(tool.name);
+      expect(
+        (
+          await executeTool(
+            tool.name,
+            {},
+            { toolContextId: prepared.contextId },
+          )
+        ).status,
+      ).toBe("success");
+    }
+  } finally {
+    unregisterExternalTools([tool]);
+  }
 });
