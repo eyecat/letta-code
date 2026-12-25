@@ -162,8 +162,8 @@ function providerContext(input: ProviderTurnInput): Context {
   const messages = toPiMessages(input.uiMessages);
   if (input.midConversationSystemPrompt) {
     messages.push({
-      role: "system",
-      content: input.midConversationSystemPrompt,
+      role: "user",
+      content: `<system-reminder>\n${input.midConversationSystemPrompt}\n</system-reminder>`,
       timestamp: Date.now(),
     });
   }
@@ -195,10 +195,9 @@ function contextPressure(
       ? reserve
       : clampMaxTokensToContext(model, transcript, reserve);
   if (available < reserve) {
-    const floor = normalizeContext({
-      ...context,
-      messages: context.messages.filter((message) => message.role === "system"),
-    });
+    const floor = normalizeContext(
+      providerContext({ ...input, uiMessages: [] }),
+    );
     const room = clampMaxTokensToContext(model, floor, contextWindow);
     const maxMessageTokens = Math.max(
       room - reserve,
