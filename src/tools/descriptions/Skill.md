@@ -1,7 +1,5 @@
-Invoke a skill.
+Invoke a skill: packaged instructions for a kind of task, such as deploy steps, a review checklist, or a repo-specific workflow. Your prompt context lists the available skills.
 
-A skill is a packaged set of instructions the user or project has set up for a particular kind of task (deploy steps, a review checklist, a repo-specific workflow). Available skills are listed in your prompt context with one-line descriptions. When the task at hand is one a listed skill covers, call this tool first — the skill's instructions load into the turn for you to follow in place of your default approach. Users may also ask for one by name (`/<name>`, or "slash command"); that's a request to invoke it.
+When a listed skill covers the task, call this first and follow its instructions in place of your default approach. Users may also ask for one by name (`/<name>`).
 
-- `skill`: exact name from the listing, no leading slash.
-
-Only names from the listing (or that the user typed explicitly) are valid. Built-in CLI commands (`/help`, `/clear`, …) aren't skills. Do not invoke a skill that is already running. If a `<command-name>` block is already present this turn, the skill is loaded — follow it directly rather than calling again.
+Only names from the listing, or that the user typed, are valid; CLI commands such as `/help` and `/clear` are not skills. Do not invoke a skill that is already running. If this turn has a `<command-name>` block, the skill is loaded, so follow it directly.

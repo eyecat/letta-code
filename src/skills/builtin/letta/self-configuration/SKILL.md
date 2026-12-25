@@ -1,6 +1,6 @@
 ---
 name: self-configuration
-description: Inspect or modify Letta Code's own memory, model, context window, system prompt, compaction, permissions, toolsets, mods, skills, channels, schedules, agent secrets, and local runtime settings. Use when the user asks how this agent or conversation is configured, asks about account usage, remaining credits, or model quota, asks you to change how you behave or how the harness runs you, or renames you.
+description: "Inspects or changes Letta Code's own settings: model, context window, system prompt, compaction, permissions, toolsets, mods, skills, channels, schedules, secrets, name. Use when the user asks how you are configured, about account usage, credits, or quota, or to change how you behave or run."
 license: MIT
 ---
 

@@ -4,11 +4,11 @@
     "action": {
       "type": "string",
       "enum": ["keep", "remove"],
-      "description": "\"keep\" leaves the worktree directory and its branch on disk; \"remove\" deletes both."
+      "description": "\"keep\" leaves the worktree and branch on disk; \"remove\" deletes both."
     },
     "discard_changes": {
       "type": "boolean",
-      "description": "Only meaningful with `action: \"remove\"`. When the worktree has uncommitted changes or commits not in the base ref, removal is refused unless this is true. Defaults to false."
+      "description": "With \"remove\", also delete uncommitted changes and unmerged commits. Default false."
     }
   },
   "required": ["action"],

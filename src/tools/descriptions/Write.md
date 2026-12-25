@@ -1,6 +1,4 @@
-Writes a file to the local filesystem, overwriting if one exists.
+Writes a file, overwriting any existing one. Use it to create a file or fully replace one you have Read; use Edit for partial changes.
 
-When to use: creating a new file, or fully replacing one you've already Read. For partial changes, use Edit instead.
-
-- Exception: memory files whose contents are already present in your system prompt do not require a Read call first. For memory files, pass an expanded absolute path.
-- `file_path` is literal: `$VAR`, `$MEMORY_DIR`, `~`, etc. are not expanded.
+- Memory files already in your system prompt do not need a Read first.
+- `file_path` must be an absolute path and is literal: `$VAR`, `$MEMORY_DIR`, and `~` are not expanded.

@@ -1,6 +1,6 @@
 ---
 name: customizing-statusline
-description: Creates, edits, and migrates Letta Code statusline mods. Use when handling the /statusline command or continuing work started by /statusline.
+description: Creates, edits, and migrates statusline mods. Use for the /statusline command and work it started.
 ---
 
 # Customizing Statusline

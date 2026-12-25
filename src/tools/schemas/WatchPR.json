@@ -3,7 +3,7 @@
   "properties": {
     "url": {
       "type": "string",
-      "description": "Open github.com pull request URL ending at the PR number, for example https://github.com/owner/repo/pull/123. Remove sub-page suffixes such as /files or /commits. Also accepts https://github.com/owner/repo/actions/runs/123. Required unless `resume` is set or `list` is `self`. With `list`, limits the listing to this PR."
+      "description": "PR URL ending at the number, such as https://github.com/owner/repo/pull/123, without /files, /commits, or other suffixes; or a workflow run URL. Required unless `resume` is set or `list` is `self`."
     },
     "notify_on": {
       "type": "array",
@@ -22,21 +22,21 @@
           "checks"
         ]
       },
-      "description": "PR events to report; omitted reports all. checks_done reports when no checks remain pending, including pass/fail. Workflow runs always report status and completion."
+      "description": "PR events to report, e.g. [\"merged\", \"closed\", \"conflict\"]. Omit for all. checks_done reports when no checks remain pending. Watcher errors always report."
     },
     "note": {
       "type": "string",
       "maxLength": 2000,
-      "description": "Optional note to your future self, not a script: why you are watching, what you planned, or which tracker or follow-up depends on the result. Re-check current state before acting because the situation or people's wishes may have changed."
+      "description": "Note to your future self, not a script: why you are watching, what you planned, or what depends on the result. Re-check the current state before acting on it."
     },
     "list": {
       "type": "string",
       "enum": ["self", "all"],
-      "description": "List active PR watches instead of starting one: `self` for this conversation (optionally limited to `url`), `all` for which of this agent's conversations that this conversation may see are watching the PR in `url`. `all` requires `url`."
+      "description": "List active watches instead of starting one: `self` for this conversation, `all` for which of this agent's conversations are watching the PR in `url` (required)."
     },
     "resume": {
       "type": "string",
-      "description": "Resume a paused monitor by its saved monitor id. Omit the other arguments."
+      "description": "Restart a paused local monitor by its id; a cloud id returns status only. Omit the other arguments."
     }
   },
   "additionalProperties": false,

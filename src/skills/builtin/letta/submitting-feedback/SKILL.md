@@ -1,6 +1,6 @@
 ---
 name: submitting-feedback
-description: Submits user-approved product feedback and bug reports about Letta Code to the Letta team. Load when the user reports a Letta Code bug, requests a product or developer change, or explicitly asks to send feedback. Do not load for corrections to the current agent's behavior or preferences; those are memory edits. Works with cloud-hosted and local agents. Ask before submitting unless the user already explicitly requested submission.
+description: Sends user-approved feedback and bug reports about Letta Code to the Letta team. Load when the user reports a Letta Code bug, requests a product change, or asks to send feedback. Not for corrections to your own behavior; those are memory edits. Ask before submitting unless the user already asked you to.
 ---
 
 # Submitting Feedback

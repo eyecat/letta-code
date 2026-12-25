@@ -1,6 +1,6 @@
 ---
 name: browser-use
-description: Control a real browser to navigate pages, click, type, fill forms, inspect rendered UI, take screenshots, or record video. Load only when the user asks to open or automate a browser, interact with or test rendered page UI, scrape a site that needs browser execution, or capture a browser screenshot or video. Do not load for backend logs, traces, API or stream events, source-code inspection, or plain HTTP or web research that does not require a browser.
+description: "Controls a real browser to navigate, click, fill forms, inspect rendered UI, take screenshots, or record video. Load only when the task needs a browser: automation, testing rendered UI, scraping a site that needs JavaScript, or capturing it. Not for logs, API responses, source code, or plain HTTP and web research."
 ---
 
 # Browser Use with CDP

@@ -1,6 +1,6 @@
 ---
 name: creating-skills
-description: Guide for creating effective skills. Use when creating a new skill or updating an existing one that extends Letta Code's capabilities with specialized knowledge, workflows, or tool integrations, whether a user asks for it or a reusable workflow is worth capturing.
+description: Guides creating or updating a skill. Use when a user asks for one or a reusable workflow is worth capturing.
 ---
 
 # Creating Skills

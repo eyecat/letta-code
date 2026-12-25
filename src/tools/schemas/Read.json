@@ -2,16 +2,15 @@
   "type": "object",
   "properties": {
     "file_path": {
-      "type": "string",
-      "description": "The absolute path to the file to read"
+      "type": "string"
     },
     "offset": {
       "type": "number",
-      "description": "The line number to start reading from. Only provide if the file is too large to read at once"
+      "description": "Line number to start from."
     },
     "limit": {
       "type": "number",
-      "description": "The number of lines to read. Only provide if the file is too large to read at once."
+      "description": "Number of lines to read."
     }
   },
   "required": ["file_path"],

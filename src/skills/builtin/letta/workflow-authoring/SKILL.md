@@ -1,6 +1,6 @@
 ---
 name: workflow-authoring
-description: Reference for writing a Workflow tool script (script API, gotchas, script-writing practices, diagnosing a run). Load before authoring a script for a workflow the user already opted into; it does not itself authorize running one.
+description: Workflow script API, gotchas, practices, and run diagnosis. Load before writing a script for a workflow the user already asked for; it does not itself authorize running one.
 ---
 
 # Workflow authoring reference

@@ -5,25 +5,27 @@
       "type": "array",
       "minItems": 1,
       "maxItems": 10,
-      "items": { "type": "string", "minLength": 1 },
-      "description": "Local files to send with this turn. Relative paths resolve in the caller’s working directory. Up to 32 MiB total."
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Local files to send; the recipient gets a path on its own computer. Up to 32 MiB total."
     },
     "message": {
       "type": "string",
-      "minLength": 1,
-      "description": "The message to send."
+      "minLength": 1
     },
     "agent_id": {
       "type": "string",
-      "description": "The agent to start a new conversation with. An agent shares its identity and memory across conversations. Omit when targeting an existing conv-... thread; required with conversation_id: default. For external workers, pass the full harness-prefixed Agent ID from the launch receipt to address the native session."
+      "description": "The agent to start a new conversation with. Omit for an existing conv-... thread; required with conversation_id: default. For external workers, pass the full harness-prefixed Agent ID from the launch receipt."
     },
     "conversation_id": {
       "type": "string",
-      "description": "The existing message thread to send to. Each conversation has its own message history. A conv-... ID is sufficient; to use an agent's default thread, also supply agent_id. A subagent that omits both conversation_id and agent_id messages its parent."
+      "description": "The existing thread to send to. A conv-... ID is enough; for an agent's default thread, also supply agent_id."
     },
     "computer": {
       "type": ["string", "null"],
-      "description": "Optional computer where the recipient should run: cloud, an online computer name, or its stable device ID. Omitted, null, and blank values use its active computer or saved destination (a computer or Cloud sandbox). An offline saved computer does not trigger a Cloud-sandbox fallback."
+      "description": "Where the recipient should run: cloud, or an online computer's name or device ID. Omit unless a particular one is needed: it uses the recipient's active or saved computer, and naming another while it is active is rejected."
     }
   },
   "required": ["message"],

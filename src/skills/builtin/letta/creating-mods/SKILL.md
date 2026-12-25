@@ -1,6 +1,6 @@
 ---
 name: creating-mods
-description: Creates and edits trusted local Letta Code mods, including tools, slash commands, local-only model providers, lifecycle/turn events, scoped conversation helpers, panels, and capability-gated behavior. Use when asked to make a mod, add an agent-callable tool, add a slash command, add a local provider/model adapter, transform turns, react to app events, or add lightweight mod UI outside the dedicated /statusline flow.
+description: "Creates and edits trusted local Letta Code mods: agent-callable tools, slash commands, local model providers, lifecycle and turn events, conversation helpers, and panels. Not for the statusline."
 ---
 
 # Creating Mods

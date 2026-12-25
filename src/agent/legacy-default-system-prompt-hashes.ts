@@ -1,4 +1,4 @@
-export const LEGACY_CLOUD_DEFAULT_PROMPT_HASHES: ReadonlySet<string> = new Set([
+export const LEGACY_DEFAULT_PROMPT_HASHES: ReadonlySet<string> = new Set([
   "sha256:m-96mEJhYbL5ahBr4Ey7U3XoezbGZdzo55aHFrToLG8",
   "sha256:jL1vX1J03wI9g53HlTY9tLxaFg1J_r3T_THQuf3_MgA",
   "sha256:Pb91lQ2PBESuJ-8YPwhVaDxLGXBUIKMqrLLv_OazHCc",
@@ -67,4 +67,8 @@ export const LEGACY_CLOUD_DEFAULT_PROMPT_HASHES: ReadonlySet<string> = new Set([
   "sha256:V4ylYZi0hUVkaXH3qY0UKNwg8_QzRf0ezKjOHR7fhLM",
   "sha256:ludSKdS9_bNL9Um9q7uyxyfo2-FX-LdhhIZjS0foQ-E",
   "sha256:ehxeKIRh8Pv_-FG07T8WWtRYka1B_vAZyX3PohhRmDw",
+  "sha256:iapvEGQ4nUe37-Ut7Me5TE6TeUqaUA0vobCLgZlrXmE",
+  "sha256:lPoS_4F_T2p_h4Y1S_oVWoXiY7ECtP4zkRQFv8o5CX4",
+  "sha256:chhBrFyxqFpG28hrkqzlGcd2rHqjJxz_qSoa5lI_TJQ",
+  "sha256:xUHD3lTRbVpLRUwnoobJ0CpHrDs3dFGUxd4Tj80S96M",
 ]);

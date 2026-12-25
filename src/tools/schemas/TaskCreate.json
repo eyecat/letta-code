@@ -3,20 +3,22 @@
   "properties": {
     "subject": {
       "type": "string",
-      "description": "Short imperative summary of the task (e.g. \"Run tests\", \"Fix auth bug\")."
+      "description": "Short imperative summary, e.g. \"Run tests\"."
     },
     "description": {
       "type": "string",
-      "description": "Full description of what the task entails. Include enough detail to be actionable later."
+      "description": "Enough detail to act on later."
     },
     "activeForm": {
       "type": "string",
-      "description": "Present-continuous form shown while the task is in progress (e.g. \"Running tests\", \"Fixing auth bug\")."
+      "description": "Present-continuous form shown while in progress, e.g. \"Running tests\"."
     },
     "metadata": {
       "type": "object",
-      "description": "Free-form string-valued metadata bag attached to the task.",
-      "additionalProperties": { "type": "string" }
+      "description": "String values attached to the task.",
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   },
   "required": ["subject", "description"],

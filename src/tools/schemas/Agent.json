@@ -5,34 +5,37 @@
       "type": "array",
       "minItems": 1,
       "maxItems": 10,
-      "items": { "type": "string", "minLength": 1 },
-      "description": "Local files to send with this turn. Relative paths resolve in the caller’s working directory. Up to 32 MiB total."
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Local files to send; the recipient gets a path on its own computer. Up to 32 MiB total."
     },
     "title": {
       "type": "string",
       "maxLength": 100,
-      "description": "Short task title shown to the user, 100 characters max."
+      "description": "Short task title shown to the user."
     },
     "task": {
       "type": "string",
-      "description": "Forked workers (the default) already receive this entire conversation history and tool-call summaries in their starting context. Do not restate anything already above. Keep this to a few short sentences: only the specific ask, work split, or file, skill, or memory pointers the worker cannot already see. Omit to use the title as the task. Trust the worker to discover or ask for anything else."
+      "description": "What the worker should do, in a few short sentences. A fork (the default) already has this whole conversation, so give only the specific ask, the work split, and pointers it cannot see. A fresh worker sees nothing else: state the goal, target files, constraints, and verification command. Omit to use the title."
     },
     "subagent_type": {
       "type": "string",
-      "description": "Choose a preset from Available Agents or omit for a general worker. The preset decides whether to fork."
+      "description": "A preset from Available Agents, which also decides whether to fork. Omit for a general worker."
     },
     "fork_context": {
       "type": "boolean",
       "default": true,
-      "description": "Defaults to true. Fork for almost all work, including follow-ups, parallel splits, and anything that builds on this conversation. Set false only when the worker must not see this conversation: an independent review, keeping this conversation out of a public repository, or a genuinely unrelated task. Presets decide whether to fork. Omit when targeting an existing agent or conversation."
+      "description": "Default true. Fork for almost all work, including follow-ups and parallel splits. Set false only when the worker must not see this conversation: an independent review, keeping it out of a public repository, or an unrelated task. Omit with a preset or an existing agent or conversation."
     },
     "model": {
       "type": "string",
-      "description": "Model for the local worker. Defaults to the preset or this conversation’s model."
+      "description": "Default: the preset's or this conversation's model."
     },
     "reasoning_effort": {
       "type": "string",
-      "description": "Reasoning level for the local worker."
+      "description": "Reasoning level of the worker."
     },
     "agent_id": {
       "type": "string",
@@ -40,7 +43,7 @@
     },
     "conversation_id": {
       "type": "string",
-      "description": "Resume an existing conversation by ID."
+      "description": "Resume an existing conversation."
     }
   },
   "required": ["title"],

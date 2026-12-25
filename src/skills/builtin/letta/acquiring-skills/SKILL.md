@@ -1,6 +1,6 @@
 ---
 name: acquiring-skills
-description: Discover and install skills from Hermes, ClawHub, GitHub, and other registries. Load this skill whenever a user asks for a capability you don't already have — image generation, social media, email, calendar, finance, DevOps, search, browser automation, etc.
+description: Finds and installs skills from Hermes, ClawHub, GitHub, and other registries. Load whenever a user asks for a capability you lack, such as image generation, social media, email, calendar, finance, or DevOps.
 ---
 
 # Acquiring New Skills

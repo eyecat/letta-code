@@ -1,6 +1,6 @@
 ---
 name: syncing-memory-filesystem
-description: Diagnose and repair MemFS repository setup, remote sync, authentication failures, optional backup remotes, or merge/rebase conflicts. Do not load for routine memory reads or edits.
+description: Diagnoses and repairs MemFS setup, sync, authentication, backup remotes, and merge or rebase conflicts. Not for routine memory reads or edits.
 ---
 
 # MemFS Repository Repair

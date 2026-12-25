@@ -2,12 +2,10 @@
   "type": "object",
   "properties": {
     "file_path": {
-      "type": "string",
-      "description": "The absolute path to the file to write (must be absolute, not relative)"
+      "type": "string"
     },
     "content": {
-      "type": "string",
-      "description": "The content to write to the file"
+      "type": "string"
     }
   },
   "required": ["file_path", "content"],

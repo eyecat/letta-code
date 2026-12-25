@@ -1,14 +1,7 @@
-Send a message without waiting for its answer. Use this to coordinate with an agent already working, including an Agent or Handoff worker, or to contact any conversation you are authorized to access.
+Send a message to another agent or conversation without waiting for its answer: to coordinate with an Agent or Handoff worker, or to contact any conversation you may access.
 
-- Supply `conversation_id` to message an existing thread, or `agent_id` alone to start a new hidden thread with that agent. To use an agent's default conversation, supply its `agent_id` and `conversation_id: "default"`. Pass the full conversation ID; truncated IDs are rejected.
-- Your agent and conversation IDs are attached automatically as the return address. To reply, the recipient must explicitly send to that address. Ordinary assistant output is not forwarded back to you.
-- A successful send means the message was accepted or delivery started; the recipient may not have read it yet. Continue working rather than waiting for the answer.
-- To steer a child, use its launch receipt's Agent ID and Conversation ID when present. For Handoff, use the Agent ID from the launch receipt and keep any computer qualifier. If the worker is mid-turn, the result says the message steered that turn; if it was idle, the result includes a `task_id` and you are notified when the new turn finishes.
-- Omit `computer` unless a particular computer is needed. If the conversation is active on A, selecting B is rejected rather than moving the conversation.
-- If delivery cannot be confirmed, check the recipient's messages before resending to avoid duplicates.
-- Keep sends sparse and useful: concise assignments, specific questions, or material updates. Skip status pings and repeated acknowledgments; repeat a point only when you have something new to add.
-- For work already underway, treat the agent doing it as its owner. Send what it needs, then let it decide. Do not take over or redo its work. If you think ownership should change, ask the human instead of declaring it in a message.
-
-If you are a subagent, omitting both `agent_id` and `conversation_id` sends to your parent (the agent and conversation that launched you). Message your parent rarely: each message stays in both contexts, and your final report already reaches it. Send one only when a parent decision would otherwise force you to redo work, stating the default you will take, then keep working. Steering your own children is normal; message them as often as the work needs.
-
-Use `file_paths` to send local images or files with the turn. The recipient gets a path on its own computer.
+- Target an existing thread with its full `conversation_id`, a new hidden thread with `agent_id` alone, or an agent's default thread with `agent_id` and `conversation_id: "default"`.
+- To steer a child, use the Agent ID (keep any computer qualifier) and Conversation ID from its launch receipt. Mid-turn, the message steers that turn; if it was idle, the result has a `task_id` and you are notified when the new turn finishes.
+- Success means the message was accepted, not read. Your IDs are attached as the return address, but the recipient must send a reply explicitly. If delivery cannot be confirmed, check the recipient's messages before resending.
+- Send only concise assignments, specific questions, or material updates; skip status pings and acknowledgments. The agent doing the work owns it: give it what it needs and let it decide. If ownership should change, ask the human.
+- If you are a subagent, omitting both IDs messages your parent. Your final report already reaches it, so message it only when its decision would otherwise force you to redo work: state the default you will take, then keep working.

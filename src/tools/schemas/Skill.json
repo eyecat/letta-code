@@ -3,7 +3,7 @@
   "properties": {
     "skill": {
       "type": "string",
-      "description": "The skill name. E.g., \"commit\", \"review-pr\", or \"pdf\""
+      "description": "Exact name from the listing, without a leading slash."
     }
   },
   "required": ["skill"],

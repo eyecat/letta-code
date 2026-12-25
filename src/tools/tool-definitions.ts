@@ -154,7 +154,7 @@ export function buildSendAgentMessageTool(
       : SendAgentMessageSchema,
     description: externalOnly
       ? description.replace(
-          /^- Supply `conversation_id`[^\n]*/m,
+          /^- Target an existing thread[^\n]*/m,
           '- Supply a full `conversation_id` to message an existing thread. For another agent, supply `agent_id` alone to start a hidden thread, or add `conversation_id: "default"` to message its default thread. For your own agent, use an existing thread ID and omit `computer`. To delegate new work, use Handoff with an external harness.',
         )
       : description,

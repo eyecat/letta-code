@@ -12,13 +12,13 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 60000,
-      "description": "Milliseconds to wait before returning a task ID."
+      "description": "How long to wait before returning."
     },
     "max_output_chars": {
       "type": "integer",
       "minimum": 1,
       "maximum": 30000,
-      "description": "Maximum characters of script output to return in this observation."
+      "description": "Maximum characters of output to return."
     }
   },
   "required": ["task_id"],

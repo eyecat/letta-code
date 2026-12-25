@@ -1,6 +1,6 @@
 ---
 name: using-mcp-tools
-description: Reference for finding and invoking MCP tools, plus discovering and managing durable Letta Cloud events for attached managed MCP connections. Use for `letta mcp` browsing/search/calls, large or file-based arguments, MCP troubleshooting, or provider trigger subscriptions delivered to agent webhooks.
+description: Finds and calls MCP tools with `letta mcp`, troubleshoots MCP, and manages durable events for managed MCP connections. Use for browsing, large or file-based arguments, or trigger subscriptions to agent webhooks.
 ---
 
 # Using MCP tools

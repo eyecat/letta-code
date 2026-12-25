@@ -5,7 +5,7 @@ import { settingsManager } from "@/settings-manager";
 import { debugLog, debugWarn } from "@/utils/debug";
 import { getVersion } from "@/version";
 import { LETTA_CODE_ORIGIN_TAG, LETTA_CODE_SUBAGENT_TAG } from "./agent-tags";
-import { LEGACY_CLOUD_DEFAULT_PROMPT_HASHES } from "./legacy-default-system-prompt-hashes";
+import { LEGACY_DEFAULT_PROMPT_HASHES } from "./legacy-default-system-prompt-hashes";
 import { resolveScopedMemoryDir } from "./memory-filesystem";
 import { detectMemoryFormat } from "./memory-format";
 import {
@@ -130,7 +130,9 @@ function findMatchingCurrentPreset(systemPrompt: string): string | undefined {
       return preset.id;
     }
   }
-  return undefined;
+  return LEGACY_DEFAULT_PROMPT_HASHES.has(hashSystemPrompt(systemPrompt.trim()))
+    ? "default"
+    : undefined;
 }
 
 function isBundledDefaultPrompt(systemPrompt: string): boolean {
@@ -145,7 +147,7 @@ function isBundledDefaultPrompt(systemPrompt: string): boolean {
         defaultPreset.memfsContent,
         defaultPreset.rootMemfsContent,
       ].some((content) => content?.trim() === normalized)) ||
-    LEGACY_CLOUD_DEFAULT_PROMPT_HASHES.has(hashSystemPrompt(normalized))
+    LEGACY_DEFAULT_PROMPT_HASHES.has(hashSystemPrompt(normalized))
   );
 }
 

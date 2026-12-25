@@ -3,26 +3,26 @@
   "properties": {
     "code": {
       "type": "string",
-      "description": "Plain JavaScript async function body that calls tools and returns a result."
+      "description": "JavaScript async function body."
     },
     "args": {
-      "description": "Optional input data exposed as the args global."
+      "description": "Input exposed as args."
     },
     "run_in_background": {
       "type": "boolean",
-      "description": "Set to true only when the script should return a task ID immediately. Ordinary scripts already yield automatically if they are still running after a brief wait, and completion is delivered without polling."
+      "description": "Return a task ID immediately. Leave unset for ordinary scripts, even slow ones."
     },
     "yield_time_ms": {
       "type": "integer",
       "minimum": 0,
       "maximum": 60000,
-      "description": "Milliseconds to wait before returning a task ID."
+      "description": "How long to wait before continuing in the background."
     },
     "max_output_chars": {
       "type": "integer",
       "minimum": 1,
       "maximum": 30000,
-      "description": "Maximum characters of script output to return in this observation."
+      "description": "Maximum characters of output to return."
     }
   },
   "required": ["code"],

@@ -1,6 +1,6 @@
 ---
 name: finding-agents
-description: Find other agents on the same server. Use when the user asks about other agents, wants to migrate memory from another agent, or needs to find an agent by name or tags.
+description: Finds other agents on the same server by name or tags, for example to migrate memory from one.
 ---
 
 # Finding Agents

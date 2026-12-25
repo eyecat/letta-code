@@ -1,6 +1,6 @@
 ---
 name: scheduling-tasks
-description: Advanced scheduling through the letta cron CLI for other conversations, computers, run history, and schedule replacement. Use Wake for ordinary create/list/cancel operations in the current conversation.
+description: "Advanced scheduling with the letta cron CLI: other conversations or computers, run history, and replacing schedules. Use Wake for ordinary schedules in this conversation."
 ---
 
 # Scheduling Tasks

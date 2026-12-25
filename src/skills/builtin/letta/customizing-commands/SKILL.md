@@ -1,6 +1,6 @@
 ---
 name: customizing-commands
-description: Creates, edits, and enables Letta Code mod-provided slash commands. Use when the user asks to add a custom /command, slash command, command shortcut, scoped conversation-backed command, or command-driven panel behavior.
+description: Creates, edits, and enables mod-provided slash commands. Use when the user asks for a custom /command or shortcut.
 ---
 
 # Customizing Commands

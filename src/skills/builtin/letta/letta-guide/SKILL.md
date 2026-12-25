@@ -1,6 +1,6 @@
 ---
 name: letta-guide
-description: Read the official Letta documentation (docs.letta.com) through its cached, ETag-checked fetch route. Load before ANY docs.letta.com retrieval — answering how Letta works, what Letta (or you) can do, and looking up Letta API, Agent SDK, or Letta Code reference.
+description: Reads the official Letta documentation. Load before ANY docs.letta.com retrieval, or to answer how Letta works, what Letta or you can do, and Letta API, Agent SDK, or Letta Code reference questions.
 ---
 
 # Letta Guide
