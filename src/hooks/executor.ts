@@ -30,7 +30,7 @@ export function truncateHookFeedback(
     "Hook",
     {
       workingDirectory,
-      previewChars: LIMITS.OVERFLOW_PREVIEW_CHARS,
+      preview: { head: LIMITS.OVERFLOW_HEAD_CHARS, tail: 0 },
     },
   ).content;
 }

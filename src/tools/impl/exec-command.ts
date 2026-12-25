@@ -40,7 +40,7 @@ import {
   startShellProcess,
 } from "./shell-runner.js";
 import { applyShellSandbox } from "./shell-sandbox.js";
-import { LIMITS, truncateByChars } from "./truncation.js";
+import { compactShellOutput, LIMITS, truncateByChars } from "./truncation.js";
 import { validateRequiredParams } from "./validation.js";
 import { assertSafeWindowsCommand } from "./windows-command-safety.js";
 
@@ -49,8 +49,8 @@ const MIN_YIELD_TIME_MS = 250;
 const MIN_EMPTY_WRITE_STDIN_YIELD_TIME_MS = 5_000;
 const MAX_YIELD_TIME_MS = 30_000;
 const MAX_EMPTY_WRITE_STDIN_YIELD_TIME_MS = 300_000;
-const DEFAULT_MAX_OUTPUT_TOKENS = 10_000;
-const MAX_INLINE_OUTPUT_CHARS = LIMITS.BASH_OUTPUT_CHARS;
+const DEFAULT_MAX_OUTPUT_TOKENS = LIMITS.BASH_OUTPUT_CHARS / 4;
+const MAX_INLINE_OUTPUT_CHARS = 30_000;
 const MAX_SESSION_OUTPUT_CHARS = 1_000_000;
 const EXEC_SESSION_CLEANUP_MS = 5 * 60 * 1000;
 const INTERRUPT = "\u0003";
@@ -197,7 +197,7 @@ function truncateOutput(
   secrets: Readonly<Record<string, string>>,
 ): string {
   return truncateByChars(
-    scrubSecretsFromString(text, secrets),
+    scrubSecretsFromString(compactShellOutput(text), secrets),
     maxCharsForTokens(maxOutputTokens),
     "exec_command",
     {

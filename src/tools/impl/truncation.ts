@@ -1,12 +1,14 @@
+import stripAnsi from "strip-ansi";
 import { debugLog } from "@/utils/debug.js";
 import { OVERFLOW_CONFIG, writeOverflowFile } from "./overflow.js";
 
 export const LIMITS = {
-  BASH_OUTPUT_CHARS: 30_000,
+  BASH_OUTPUT_CHARS: 16_000,
   BASH_FAILURE_OUTPUT_CHARS: 10_000,
   TASK_OUTPUT_CHARS: 30_000,
   HOOK_OUTPUT_CHARS: 10_000,
-  OVERFLOW_PREVIEW_CHARS: 2_000,
+  OVERFLOW_HEAD_CHARS: 2_000,
+  OVERFLOW_TAIL_CHARS: 6_000,
   BASH_NOTIFICATION_CHARS: 10_000,
 
   READ_MAX_LINES: 2_000,
@@ -24,7 +26,7 @@ export const LIMITS = {
 export interface TruncationOptions {
   workingDirectory?: string;
   useMiddleTruncation?: boolean;
-  previewChars?: number;
+  preview?: { head: number; tail: number };
   secrets?: Readonly<Record<string, string>>;
 }
 
@@ -49,6 +51,32 @@ function writeOverflow(
   }
 }
 
+const MIN_REPEATED_LINES = 4;
+
+export function compactShellOutput(text: string): string {
+  const output: string[] = [];
+  let repeats = 0;
+  const flush = () => {
+    if (repeats >= MIN_REPEATED_LINES) {
+      output.splice(
+        output.length - repeats + 1,
+        repeats - 1,
+        `[previous line repeated ${repeats - 1} more times]`,
+      );
+    }
+    repeats = 0;
+  };
+  for (const raw of stripAnsi(text).split("\n")) {
+    const visible = raw.replace(/\r+$/, "");
+    const line = visible.slice(visible.lastIndexOf("\r") + 1);
+    if (repeats > 0 && line !== output.at(-1)) flush();
+    output.push(line);
+    repeats += 1;
+  }
+  flush();
+  return output.join("\n");
+}
+
 export function truncateByChars(
   text: string,
   maxChars: number,
@@ -61,22 +89,20 @@ export function truncateByChars(
 
   const overflowPath = writeOverflow(() => text, toolName, options);
 
-  const filePreviewChars = overflowPath ? options?.previewChars : undefined;
-  const shownChars = Math.min(maxChars, filePreviewChars ?? maxChars);
   const useMiddleTruncation =
-    filePreviewChars === undefined &&
-    (options?.useMiddleTruncation ?? OVERFLOW_CONFIG.MIDDLE_TRUNCATE);
+    options?.useMiddleTruncation ?? OVERFLOW_CONFIG.MIDDLE_TRUNCATE;
+  const half = Math.floor(maxChars / 2);
+  const { head, tail } =
+    (overflowPath && options?.preview) ||
+    (useMiddleTruncation
+      ? { head: half, tail: half }
+      : { head: maxChars, tail: 0 });
+  const shownChars = head + tail;
 
-  let truncated: string;
-  if (useMiddleTruncation) {
-    const halfMax = Math.floor(shownChars / 2);
-    const beginning = text.slice(0, halfMax);
-    const end = text.slice(-halfMax);
+  let truncated = text.slice(0, head);
+  if (tail > 0) {
     const omittedChars = text.length - shownChars;
-    const middleNotice = `\n... [${omittedChars.toLocaleString()} characters omitted] ...\n`;
-    truncated = beginning + middleNotice + end;
-  } else {
-    truncated = text.slice(0, shownChars);
+    truncated += `\n... [${omittedChars.toLocaleString()} characters omitted] ...\n${text.slice(-tail)}`;
   }
 
   const noticeLines = [

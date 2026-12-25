@@ -1,9 +1,9 @@
 Executes a shell command and returns its output.
 
 - Each call starts in the conversation's working directory. A `cd` lasts only for that command; use `SetWorkingDirectory` to move later calls, or an absolute path or `git -C` for a one-off.
-- Use Read, Edit, and Write instead of `cat`, `head`, `tail`, `sed`, `awk`, or `echo` for file operations. Quote paths that contain spaces.
+- Use Read, Edit, and Write instead of `cat`, `head`, `tail`, `sed`, `awk`, or `echo` for file operations. Exception: do a mechanical replacement across many files with one script, such as `sed -i`, then confirm it with one search. Quote paths that contain spaces.
 - The user does not reliably see command output.
-- Output over 30000 characters returns only the first 2000 characters and the path of a file with all of it. A failed command over 10000 characters returns the head and tail plus that path. Search that file instead of re-running the command.
+- Output over 16000 characters (10000 when the command fails) returns only its head and tail and the path of a file with all of it. Search that file instead of re-running the command.
 - A command still running after a brief wait continues in the background: you get a task ID and one completion notification, so do not poll or guess durations. Foreground `sleep` is blocked; wait for conditions with Monitor.
 - Run independent commands as parallel tool calls; chain dependent ones with `&&`.
 

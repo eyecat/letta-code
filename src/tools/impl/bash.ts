@@ -52,7 +52,7 @@ import {
   startShellProcess,
 } from "./shell-runner.js";
 import { applyShellSandbox } from "./shell-sandbox.js";
-import { LIMITS, truncateByChars } from "./truncation.js";
+import { compactShellOutput, LIMITS, truncateByChars } from "./truncation.js";
 import { validateRequiredParams } from "./validation.js";
 import { assertSafeWindowsCommand } from "./windows-command-safety.js";
 
@@ -584,7 +584,7 @@ export async function bash(args: BashArgs): Promise<BashResult> {
         .join("\n");
       const failed = result.status === "failed";
       const { content: truncatedOutput } = truncateByChars(
-        output || "(Command completed with no output)",
+        compactShellOutput(output) || "(Command completed with no output)",
         failed ? LIMITS.BASH_FAILURE_OUTPUT_CHARS : LIMITS.BASH_OUTPUT_CHARS,
         "Bash",
         {
@@ -592,7 +592,12 @@ export async function bash(args: BashArgs): Promise<BashResult> {
           secrets: redactions,
           ...(failed
             ? { useMiddleTruncation: true }
-            : { previewChars: LIMITS.OVERFLOW_PREVIEW_CHARS }),
+            : {
+                preview: {
+                  head: LIMITS.OVERFLOW_HEAD_CHARS,
+                  tail: LIMITS.OVERFLOW_TAIL_CHARS,
+                },
+              }),
         },
       );
       if (failed) {
