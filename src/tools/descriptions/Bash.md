@@ -1,11 +1,11 @@
 Executes a shell command and returns its output.
 
 - Each call starts in the conversation's working directory. A `cd` lasts only for that command; use `SetWorkingDirectory` to move later calls, or an absolute path or `git -C` for a one-off.
-- Use Read, Edit, and Write instead of `cat`, `head`, `tail`, `sed`, `awk`, or `echo` for file operations. Exception: do a mechanical replacement across many files with one script, such as `sed -i`, then confirm it with one search. Quote paths that contain spaces.
+- Read files with Read and change them with Edit or Write, not `cat`, `sed`, or `echo`. Two exceptions: a search may also print the lines around its matches, and a mechanical replacement across many files should be one script, such as `sed -i`, confirmed by one search. Quote paths that contain spaces.
 - The user does not reliably see command output.
 - Output over 16000 characters (10000 when the command fails) returns only its head and tail and the path of a file with all of it. Search that file instead of re-running the command.
 - A command still running after a brief wait continues in the background: you get a task ID and one completion notification, so do not poll or guess durations. Foreground `sleep` is blocked; wait for conditions with Monitor.
-- Run independent commands as parallel tool calls; chain dependent ones with `&&`.
+- Chain dependent commands with `&&`. Send independent commands as parallel tool calls, or as one command when you read their results together. A pipe such as `| tail` hides a failure unless the command starts with `set -o pipefail;`.
 
 # Git
 - Interactive flags (`git rebase -i`, `git add -i`) do not work here. Use the `gh` CLI for GitHub.
