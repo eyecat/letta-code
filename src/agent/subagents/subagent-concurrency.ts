@@ -1,19 +1,39 @@
 import { getSubagentProjectionSource } from "@/agent/subagent-state";
+import { getBackend } from "@/backend";
 import { getRuntimeContext } from "@/runtime-context";
 import { getRuntimeExecutionEnv } from "@/runtime-execution-settings";
+import { getPrimaryAgentModelHandle } from "./subagent-model";
+
+const ZAI_SUBAGENT_LIMIT = 2;
 
 const starting = new Map<string, number>();
 
-export function reserveSubagentSlot(scope?: {
-  agentId: string;
-  conversationId: string;
-}): string | (() => void) {
+export function subagentLimit(model?: string | null): number {
   const env = getRuntimeExecutionEnv(
     process.env,
     getRuntimeContext()?.executionSettings,
   );
-  const limit = Number(env.LETTA_MAX_CONCURRENT_SUBAGENTS);
-  if (!Number.isSafeInteger(limit) || limit <= 0) return () => {};
+  const sharesZaiPlan =
+    model?.startsWith("zai") && getBackend().capabilities.localModelCatalog;
+  const limit = Number(
+    env.LETTA_MAX_CONCURRENT_SUBAGENTS ??
+      (sharesZaiPlan ? ZAI_SUBAGENT_LIMIT : 0),
+  );
+  return Number.isSafeInteger(limit) && limit > 0 ? limit : Infinity;
+}
+
+export async function reserveSubagentSlot(
+  scope?: { agentId: string; conversationId: string },
+  worker: { model?: string; harness?: string } = {},
+): Promise<string | (() => void)> {
+  const isExternal = worker.harness && worker.harness !== "letta";
+  const model =
+    isExternal || !getBackend().capabilities.localModelCatalog
+      ? null
+      : (worker.model?.includes("/") && worker.model) ||
+        (await getPrimaryAgentModelHandle(scope)).handle;
+  const limit = subagentLimit(model);
+  if (limit === Infinity) return () => {};
 
   const owner = scope
     ? { agent_id: scope.agentId, conversation_id: scope.conversationId }

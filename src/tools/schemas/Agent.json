@@ -35,7 +35,7 @@
     },
     "reasoning_effort": {
       "type": "string",
-      "description": "Reasoning level of the worker."
+      "description": "Reasoning level of the worker: low for search, formatting, and mechanical edits; high for normal implementation; max only for planning, architecture, and hard debugging. Ignored when forking."
     },
     "agent_id": {
       "type": "string",

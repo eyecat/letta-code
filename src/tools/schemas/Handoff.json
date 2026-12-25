@@ -42,7 +42,7 @@
     },
     "reasoning_effort": {
       "type": "string",
-      "description": "Reasoning level of the selected harness, e.g. high."
+      "description": "Reasoning level of the selected harness: low for search, formatting, and mechanical edits; high for normal implementation; max only for planning, architecture, and hard debugging."
     },
     "agent_id": {
       "type": "string",

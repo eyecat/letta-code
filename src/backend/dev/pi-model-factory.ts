@@ -3,7 +3,6 @@ import {
   type Api,
   clampThinkingLevel,
   type Model,
-  type ModelThinkingLevel,
   type ThinkingLevel,
 } from "@earendil-works/pi-ai";
 import type { OAuthCredentials } from "@earendil-works/pi-ai/oauth";
@@ -90,14 +89,6 @@ function modelIdFromHandle(modelHandle?: string): string | undefined {
   return modelHandle.slice(modelHandle.indexOf("/") + 1);
 }
 
-function alwaysOnZaiThinking(modelId?: string): boolean {
-  return (
-    modelId === "glm-5.3" ||
-    modelId === "glm-5-turbo" ||
-    modelId === "glm-5.2-highspeed"
-  );
-}
-
 function finiteNumberValue(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value)
     ? value
@@ -149,18 +140,15 @@ export function reasoningForSettings(
     ),
     preserveMax,
   );
-  if (alwaysOnZaiThinking(modelId)) {
-    return explicit === "medium" || explicit === "minimal"
-      ? "low"
-      : (explicit ?? "low");
-  }
-  if (
-    model?.provider === "openrouter" &&
-    model.thinkingLevelMap?.off === null
-  ) {
-    if (!explicit || explicit === ("none" as ThinkingLevel)) return undefined;
-    const clamped = clampThinkingLevel(model, explicit as ModelThinkingLevel);
-    return clamped === "off" ? undefined : clamped;
+  if (model?.thinkingLevelMap?.off === null) {
+    const isZai = model.provider.startsWith("zai");
+    if (isZai || model.provider === "openrouter") {
+      const requested =
+        explicit === ("none" as ThinkingLevel) ? undefined : explicit;
+      if (!requested && !isZai) return undefined;
+      const clamped = clampThinkingLevel(model, requested ?? "low");
+      return clamped === "off" ? undefined : clamped;
+    }
   }
   if (thinking?.type === "disabled") return undefined;
   return explicit;

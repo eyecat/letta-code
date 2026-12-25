@@ -3,6 +3,7 @@ import { join, resolve } from "node:path";
 import { getConversationId } from "@/agent/context";
 import { resolveModel } from "@/agent/model-catalog";
 import { ensureModelCatalogLoaded } from "@/agent/remote-model-catalog";
+import { subagentLimit } from "@/agent/subagents/subagent-concurrency";
 import { getPrimaryAgentModelHandle } from "@/agent/subagents/subagent-model";
 import { INHERIT_PARENT_MODEL } from "@/backend/api/ephemeral-conversations";
 import { resolveBackendMode } from "@/backend/backend-mode";
@@ -96,6 +97,7 @@ interface WorkflowResult {
 
 export interface WorkflowSpawnerHandle {
   spawner: SubagentSpawner;
+  concurrencyLimit?: number;
   callTool?: WorkflowToolCaller;
   builtinToolNames?: readonly string[];
   listTools?: () => Promise<WorkflowToolInfo[]>;
@@ -215,6 +217,7 @@ export async function createSdkSpawnerHandle(
   );
   return {
     spawner,
+    concurrencyLimit: subagentLimit(model),
     ...toolScope,
     backgroundStopController,
     cleanup: async () => {
@@ -483,7 +486,10 @@ export async function workflow(
       return await executeWorkflow(handle.spawner, {
         script,
         args: scriptArgs,
-        maxConcurrent: args.maxConcurrent ?? DEFAULT_MAX_CONCURRENT,
+        maxConcurrent: Math.min(
+          args.maxConcurrent ?? DEFAULT_MAX_CONCURRENT,
+          handle.concurrencyLimit ?? Infinity,
+        ),
         ...(args.maxCostUsd !== undefined
           ? { maxCostUsd: args.maxCostUsd }
           : {}),

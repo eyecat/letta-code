@@ -525,7 +525,7 @@ export async function launchSubagent(
   },
 ): Promise<SubagentLaunchResult> {
   const scope = resolveNotificationScope(args.parentScope);
-  const release = reserveSubagentSlot(scope);
+  const release = await reserveSubagentSlot(scope, args);
   if (typeof release === "string") return { success: false, error: release };
   return startSubagent(
     args,
