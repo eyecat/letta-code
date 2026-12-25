@@ -1,9 +1,11 @@
+import { readdir, readFile } from "node:fs/promises";
 import { platform } from "node:os";
-import { basename } from "node:path";
+import { basename, join } from "node:path";
 import { SYSTEM_REMINDER_CLOSE, SYSTEM_REMINDER_OPEN } from "@/constants";
 import type { SessionContextReason } from "@/reminders/state";
 import type { RuntimeSessionSource } from "@/runtime-context";
 import { detectShellContext, type ShellContext } from "@/utils/shell-context";
+import { isRecord } from "@/utils/type-guards";
 import { getVersion } from "@/version";
 import { gatherGitContextSnapshot } from "./git-context";
 
@@ -60,6 +62,38 @@ async function getGitInfo(cwd?: string): Promise<{
     status: git.status || "(clean working tree)",
     gitUser: git.gitUser ?? "(not configured)",
   };
+}
+
+const MAX_LAYOUT_ENTRIES = 40;
+const MAX_CHECK_COMMANDS = 12;
+const CHECK_SCRIPT = /^(build|check|format|lint|test|type-?check|unit|verify)/;
+
+async function getProjectFacts(cwd: string): Promise<string> {
+  const entries = (await readdir(cwd, { withFileTypes: true }))
+    .filter(({ name }) => name !== ".git" && name !== "node_modules")
+    .map((entry) => (entry.isDirectory() ? `${entry.name}/` : entry.name))
+    .sort();
+  const hidden = entries.length - MAX_LAYOUT_ENTRIES;
+  let facts = `
+### Project
+- **Top level**: ${entries.slice(0, MAX_LAYOUT_ENTRIES).join(", ")}${hidden > 0 ? `, and ${hidden} more` : ""}
+`;
+  if (entries.includes("package.json")) {
+    const manifest: unknown = JSON.parse(
+      await readFile(join(cwd, "package.json"), "utf8"),
+    );
+    const scripts =
+      isRecord(manifest) && isRecord(manifest.scripts)
+        ? Object.keys(manifest.scripts)
+        : [];
+    const checks = scripts
+      .filter((name) => CHECK_SCRIPT.test(name))
+      .slice(0, MAX_CHECK_COMMANDS);
+    if (checks.length > 0) {
+      facts += `- **package.json check scripts**: ${checks.join(", ")}\n`;
+    }
+  }
+  return facts;
 }
 
 export interface BuildSessionContextOptions {
@@ -181,7 +215,7 @@ ${gitInfo.recentCommits}
 \`\`\`
 ${gitInfo.status}
 \`\`\`
-`;
+${await getProjectFacts(cwd).catch(() => "")}`;
     } else {
       context += `- **Git repository**: No
 `;
