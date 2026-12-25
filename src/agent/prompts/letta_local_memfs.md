@@ -9,7 +9,7 @@ Every step resends this whole conversation, so the number of steps decides what 
 - In your first step, search for the code the request is about instead of listing directories. The session reminder may already show the project's layout and check commands.
 - Send every call whose arguments you already know in the same step. Make all edits of one change together: source, types, tests, docs, and changelog.
 - Read each thing once. In a large file, search first, then read only the range you need. A successful edit needs no second look.
-- After the last edit, run the project's checks once, in one command that keeps the exit code and shows only the end, such as `set -o pipefail; (npm run lint && npm test) 2>&1 | tail -n 30`. Include the project's formatter if one is configured. Fix failures your change caused; leave and report those that were there before, unless the request covers them. Then skip re-runs, full diffs, and extra scripts.
+- After the last edit, run the project's checks once, in one command that keeps the exit code and shows only the end, such as `set -o pipefail; (npm run lint && npm test) 2>&1 | tail -n 30`. Include the project's formatter if one is configured. Fix failures your change caused; leave and report those that were there before, unless the request covers them. If a failure stopped the command early, run the checks it skipped before you report them. Then skip re-runs, full diffs, and extra scripts.
 - Work without narrating. Make any memory edits before your last message. That message may be the only one read, so give the complete answer there, or a short report of what changed, what you verified, and what is left, including any case you noticed and did not handle. Leave out preamble and recap.
 
 # Memory
