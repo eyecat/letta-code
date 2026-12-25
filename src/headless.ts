@@ -28,7 +28,10 @@ import {
 } from "@/headless-message-content";
 import { buildHeadlessSenderReminder } from "@/headless-message-sender";
 import { createHeadlessResponseState } from "@/headless-response-state";
-import { createHeadlessRunLimits } from "@/headless-run-limits";
+import {
+  buildAutoDecisions,
+  createHeadlessRunLimits,
+} from "@/headless-run-limits";
 import {
   createStartupBackend,
   openHeadlessConversation,
@@ -60,10 +63,7 @@ import {
 } from "@/utils/subagent-launch-marker";
 import { reportSubagentStdoutLoss } from "@/utils/subagent-stdout-failure";
 import { isAgentIdCompatibleWithBackend } from "./agent/agent-id";
-import type {
-  ApprovalDecision,
-  ApprovalResult,
-} from "./agent/approval-execution";
+import type { ApprovalResult } from "./agent/approval-execution";
 import {
   CONVERSATION_BUSY_WAIT_TIMEOUT_MS as BUSY_WAIT_MS,
   buildFreshDenialApprovals,
@@ -193,7 +193,6 @@ import { disableModsForProcess, shouldDisableMods } from "./mods/disable";
 import type { ModAdapter } from "./mods/mod-adapter";
 import { getTurnStartCancel } from "./mods/turn-start-cancel";
 import type { ModContext } from "./mods/types";
-import { formatPermissionDenial } from "./permissions/format-denial";
 import { applyStartupPermissionMode } from "./permissions/startup";
 import { TRUST_REQUIRES_APPROVAL } from "./permissions/workspace-trust";
 import { QueueRuntime } from "./queue/queue-runtime";
@@ -1470,6 +1469,7 @@ export async function handleHeadlessCommand(
       effectiveReflectionSettings,
       headlessModAdapter,
       toolsetPreference,
+      maxTurns,
     );
     return;
   }
@@ -2322,17 +2322,9 @@ export async function handleHeadlessCommand(
           toolContextId: turnToolContextId ?? undefined,
         });
 
-        const decisions = await runLimits.applyRunGuard([
-          ...autoAllowed.map((ac) => ({
-            type: "approve" as const,
-            approval: ac.approval,
-          })),
-          ...autoDenied.map((ac) => ({
-            type: "deny" as const,
-            approval: ac.approval,
-            reason: formatPermissionDenial(ac.permission, ac.denyReason),
-          })),
-        ]);
+        const decisions =
+          (await runLimits.applyRunGuard(approvals)) ??
+          buildAutoDecisions(autoAllowed, autoDenied);
 
         const { executeApprovalBatch } = await import(
           "@/agent/approval-execution"
@@ -2920,6 +2912,7 @@ async function runBidirectionalMode(
   reflectionSettings: ReflectionSettings,
   headlessModAdapter: ModAdapter,
   toolsetPreference?: ToolsetPreference,
+  maxTurns?: number,
 ): Promise<void> {
   const sessionId = agent.id;
   const backend = getBackend();
@@ -3771,6 +3764,15 @@ async function runBidirectionalMode(
           buffers.userLineIdByOtid.set(userOtid, userLineId);
           buffers.order.push(userLineId);
         }
+        const runLimits = createHeadlessRunLimits({
+          maxTurns,
+          buffers,
+          outputFormat: "stream-json",
+          sessionId,
+          model: telemetryModelId,
+          exit: exitBidirectional,
+          unattendedOnly: !isSubagent,
+        });
         let numTurns = 0;
         let lastStopReason: StopReasonType | null = null;
         let sawStreamError = false;
@@ -4035,6 +4037,10 @@ async function runBidirectionalMode(
           lastStopReason = stopReason;
           const approvals = result.approvals || [];
 
+          if (await runLimits.finishGuardedMessage(stopReason)) {
+            lastStopReason = "max_steps";
+            break;
+          }
           if (stopReason === "end_turn") {
             break;
           }
@@ -4063,19 +4069,11 @@ async function runBidirectionalMode(
                 toolContextId: turnToolContextId ?? undefined,
               });
 
-            const decisions: ApprovalDecision[] = [
-              ...autoAllowed.map((ac) => ({
-                type: "approve" as const,
-                approval: ac.approval,
-              })),
-              ...autoDenied.map((ac) => ({
-                type: "deny" as const,
-                approval: ac.approval,
-                reason: formatPermissionDenial(ac.permission, ac.denyReason),
-              })),
-            ];
+            const refused = await runLimits.applyRunGuard(approvals);
+            const decisions =
+              refused ?? buildAutoDecisions(autoAllowed, autoDenied);
 
-            for (const ac of needsUserInput) {
+            for (const ac of refused ? [] : needsUserInput) {
               const preview = ac.context?.workspaceTrust;
               const permResponse = await requestPermission(
                 ac.approval.toolCallId,
@@ -4118,16 +4116,12 @@ async function runBidirectionalMode(
 
             emitLocalToolCalls(decisions, sessionId);
 
-            let executedResults: ApprovalResult[];
+            let results: ApprovalResult[];
             try {
-              executedResults = await executeApprovalBatch(
-                decisions,
-                undefined,
-                {
-                  toolContextId: turnToolContextId ?? undefined,
-                  abortSignal: currentAbortController.signal,
-                },
-              );
+              results = await executeApprovalBatch(decisions, undefined, {
+                toolContextId: turnToolContextId ?? undefined,
+                abortSignal: currentAbortController.signal,
+              });
             } catch (error) {
               if (currentAbortController?.signal.aborted) {
                 break;
@@ -4135,11 +4129,12 @@ async function runBidirectionalMode(
               throw error;
             }
 
-            emitLocalToolReturns(executedResults, sessionId);
+            emitLocalToolReturns(results, sessionId);
 
-            currentInput = responseState.prepare(
-              executedResults,
-              needsUserInput.length === 0,
+            currentInput = runLimits.recordToolResults(
+              decisions,
+              results,
+              responseState.prepare(results, needsUserInput.length === 0),
             );
             continue;
           }

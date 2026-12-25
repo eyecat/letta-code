@@ -2,7 +2,8 @@ import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { DrainStreamHook } from "@/cli/helpers/stream";
+import type { ClassifiedApproval } from "@/cli/helpers/approval-classification";
+import type { ApprovalRequest, DrainStreamHook } from "@/cli/helpers/stream";
 import type {
   ApprovalDecision,
   ApprovalResult,
@@ -20,6 +21,8 @@ import {
   findLastAssistantText,
   toLines,
 } from "./cli/helpers/accumulator";
+import { formatPermissionDenial } from "./permissions/format-denial";
+import { permissionMode } from "./permissions/mode";
 import { writeWireMessageAsync } from "./stream-json-writer";
 import type { ErrorMessage } from "./types/protocol";
 import { priceUsageEvent } from "./usage/cost";
@@ -39,11 +42,29 @@ interface RunLimitOptions {
   sessionId: string;
   model: string | undefined;
   exit: (code: number, reason: string) => Promise<never>;
+  unattendedOnly?: boolean;
+}
+
+export function buildAutoDecisions(
+  autoAllowed: ClassifiedApproval[],
+  autoDenied: ClassifiedApproval[],
+): ApprovalDecision[] {
+  return [
+    ...autoAllowed.map(({ approval }) => ({
+      type: "approve" as const,
+      approval,
+    })),
+    ...autoDenied.map(({ approval, permission, denyReason }) => ({
+      type: "deny" as const,
+      approval,
+      reason: formatPermissionDenial(permission, denyReason),
+    })),
+  ];
 }
 
 export function createHeadlessRunLimits(options: RunLimitOptions) {
   const { buffers, outputFormat } = options;
-  const stop = async (message: string, reason: string, id: string) => {
+  const report = async (message: string, id: string) => {
     const partial =
       id === "run-budget" ? undefined : findLastAssistantText(toLines(buffers));
     if (outputFormat === "stream-json") {
@@ -59,6 +80,9 @@ export function createHeadlessRunLimits(options: RunLimitOptions) {
     } else {
       console.error(partial ? `${partial}\n\n${message}` : message);
     }
+  };
+  const stop = async (message: string, reason: string, id: string) => {
+    await report(message, id);
     await options.exit(1, reason);
   };
 
@@ -81,17 +105,20 @@ export function createHeadlessRunLimits(options: RunLimitOptions) {
   };
 
   const applyRunGuard = async (
-    decisions: ApprovalDecision[],
-  ): Promise<ApprovalDecision[]> => {
-    if (!guardMessage) return decisions;
+    approvals: ApprovalRequest[],
+  ): Promise<ApprovalDecision[] | null> => {
+    if (!guardMessage) return null;
     if (wrapUpRefused) await checkMaxTurns();
     wrapUpRefused = true;
     const reason = `${guardMessage.replace(/\.$/, "")}. No more tools can run. Reply with your summary.`;
-    return decisions.map(({ approval }) => ({
-      type: "deny",
-      approval,
-      reason,
-    }));
+    return approvals.map((approval) => ({ type: "deny", approval, reason }));
+  };
+
+  const finishGuardedMessage = async (stopReason: string): Promise<boolean> => {
+    if (!guardMessage) return false;
+    if (stopReason === "requires_approval" && !wrapUpRefused) return false;
+    await report(guardMessage, "run-guard");
+    return true;
   };
 
   const recordToolResults = (
@@ -99,7 +126,11 @@ export function createHeadlessRunLimits(options: RunLimitOptions) {
     results: ApprovalResult[],
     input: TurnInput,
   ): TurnInput => {
-    if (guardMessage) return input;
+    const attended =
+      options.unattendedOnly &&
+      options.maxTurns === undefined &&
+      permissionMode.getMode() !== "unrestricted";
+    if (guardMessage || attended) return input;
     for (const result of results) {
       const approval = decisions.find(
         (decision) => decision.approval.toolCallId === result.tool_call_id,
@@ -173,6 +204,7 @@ export function createHeadlessRunLimits(options: RunLimitOptions) {
     applyRunGuard,
     checkMaxTurns,
     checkRunBudget,
+    finishGuardedMessage,
     recordToolResults,
     withUsageMeter,
   };
