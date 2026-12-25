@@ -363,6 +363,7 @@ async function handleIncomingMessageInner(
           buffers,
           stopReason,
           approvals,
+          permissionMode: turnPermissionModeState.mode,
           fallbackError,
           runId: runId || runtime.activeRunId,
           agentId,

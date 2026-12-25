@@ -51,6 +51,7 @@ import { getResumeDataFromBackend } from "@/agent/check-approval";
 import { getStreamToolContextId, sendMessageStream } from "@/agent/message";
 import { getModelInfoForLlmConfig } from "@/agent/model";
 import { INTERRUPT_RECOVERY_ALERT } from "@/agent/prompt-assets";
+import { findRunStop } from "@/agent/run-guard";
 import type { SessionStats } from "@/agent/stats";
 import {
   clearCompletedSubagents,
@@ -1577,26 +1578,39 @@ export function useConversationLoop(ctx: ConversationLoopContext) {
               return;
             }
 
-            if (waitingForQueueCancelRef.current) {
-              clearApprovalToolContext();
-              const denialResults = approvalsToProcess.map((approvalItem) => ({
-                type: "approval" as const,
-                tool_call_id: approvalItem.toolCallId,
-                approve: false,
-                reason: "User cancelled - new message queued",
-              }));
-
-              for (const approvalItem of approvalsToProcess) {
+            const denyToolCalls = (
+              calls: ApprovalRequest[],
+              reason: string,
+            ) => {
+              for (const { toolCallId } of calls) {
                 onChunk(buffersRef.current, {
                   message_type: "tool_return_message",
                   id: "dummy",
                   date: new Date().toISOString(),
-                  tool_call_id: approvalItem.toolCallId,
-                  tool_return: "Cancelled - user sent new message",
+                  tool_call_id: toolCallId,
+                  tool_return: reason,
                   status: "error",
                 });
               }
               refreshDerived();
+              return buildDeniedResults(
+                calls.map((approval) => ({ approval, reason })),
+              );
+            };
+            const runStop =
+              uiPermissionModeRef.current === "unrestricted"
+                ? findRunStop(
+                    buffersRef.current,
+                    sessionStatsRef.current.getTrajectorySnapshot()?.stepCount,
+                  )
+                : null;
+            if (waitingForQueueCancelRef.current || runStop) {
+              clearApprovalToolContext();
+              if (runStop) appendError(runStop, true);
+              const denialResults = denyToolCalls(
+                approvalsToProcess,
+                runStop ?? "User cancelled - new message queued",
+              );
 
               queueApprovalResults(denialResults);
 
@@ -1605,15 +1619,15 @@ export function useConversationLoop(ctx: ConversationLoopContext) {
                 `Queue-cancel completed (requires_approval): ${denialResults.length} denial(s) queued, messages will be processed by dequeue effect`,
               );
 
-              if (restoreQueueOnCancelRef.current) {
+              if (restoreQueueOnCancelRef.current)
                 setRestoreQueueOnCancel(false);
-              }
 
               waitingForQueueCancelRef.current = false;
               queueSnapshotRef.current = [];
               setStreaming(false);
               closeTrajectorySegment();
               syncTrajectoryElapsedBase();
+              if (runStop) resetTrajectoryBases();
               return;
             }
 
@@ -1893,24 +1907,10 @@ export function useConversationLoop(ctx: ConversationLoopContext) {
               }
 
               if (waitingForQueueCancelRef.current) {
-                const denialResults = needsUserInput.map((ac) => ({
-                  type: "approval" as const,
-                  tool_call_id: ac.approval.toolCallId,
-                  approve: false,
-                  reason: "User cancelled - new message queued",
-                }));
-
-                for (const ac of needsUserInput) {
-                  onChunk(buffersRef.current, {
-                    message_type: "tool_return_message",
-                    id: "dummy",
-                    date: new Date().toISOString(),
-                    tool_call_id: ac.approval.toolCallId,
-                    tool_return: "Cancelled - user sent new message",
-                    status: "error",
-                  });
-                }
-                refreshDerived();
+                const denialResults = denyToolCalls(
+                  needsUserInput.map((ac) => ac.approval),
+                  "User cancelled - new message queued",
+                );
 
                 const queuedResults = [...allResults, ...denialResults];
                 if (queuedResults.length > 0) {

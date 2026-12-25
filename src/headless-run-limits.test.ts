@@ -101,3 +101,48 @@ test("a single long-context turn uses the higher tier", async () => {
   await meter.record(120_000);
   expect(meter.report()).toMatchObject({ agent_usd: 0.06 });
 });
+
+test("only repeats of the same failure stop a run", () => {
+  const limits = createHeadlessRunLimits({
+    maxTurns: undefined,
+    buffers: createBuffers("agent-test"),
+    outputFormat: "text",
+    sessionId: "agent-run-guard-test",
+    model: undefined,
+    exit: async (_code, reason) => {
+      throw new Error(reason);
+    },
+  });
+  let id = 0;
+  const run = (command: string, output: string, ok = false) => {
+    const toolCallId = `call-${id++}`;
+    const approval = {
+      toolCallId,
+      toolName: "Bash",
+      toolArgs: JSON.stringify({ command }),
+    };
+    return limits.recordToolResults(
+      [{ type: "approve", approval }],
+      [
+        {
+          type: "tool",
+          tool_call_id: toolCallId,
+          tool_return: output,
+          status: ok ? "success" : "error",
+        },
+      ],
+      [],
+    ).length;
+  };
+  for (let failing = 12; failing > 0; failing--) {
+    expect(run("bun test", `Exit code: 1\n${failing} fail`)).toBe(0);
+  }
+  for (let i = 0; i < 4; i++) {
+    expect(run("make", `Exit code: 2\na.c:${i}: boom in ${i}.1s`)).toBe(0);
+  }
+  expect(run("make", "built", true)).toBe(0);
+  for (let i = 0; i < 4; i++) {
+    expect(run("make", `Exit code: 2\na.c:${i}: boom in ${i}.1s`)).toBe(0);
+  }
+  expect(run("make 2>&1", "Exit code: 2\na.c:9: boom in 9.1s")).toBe(1);
+});

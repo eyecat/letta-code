@@ -2322,7 +2322,7 @@ export async function handleHeadlessCommand(
           toolContextId: turnToolContextId ?? undefined,
         });
 
-        const decisions: ApprovalDecision[] = [
+        const decisions = await runLimits.applyRunGuard([
           ...autoAllowed.map((ac) => ({
             type: "approve" as const,
             approval: ac.approval,
@@ -2332,7 +2332,7 @@ export async function handleHeadlessCommand(
             approval: ac.approval,
             reason: formatPermissionDenial(ac.permission, ac.denyReason),
           })),
-        ];
+        ]);
 
         const { executeApprovalBatch } = await import(
           "@/agent/approval-execution"
@@ -2342,29 +2342,29 @@ export async function handleHeadlessCommand(
           emitLocalToolCalls(decisions, sessionId);
         }
 
-        const executedResults = await executeApprovalBatch(
-          decisions,
-          undefined,
-          {
-            abortSignal: interruptSignal,
-            toolContextId: turnToolContextId ?? undefined,
-          },
-        );
+        const results = await executeApprovalBatch(decisions, undefined, {
+          abortSignal: interruptSignal,
+          toolContextId: turnToolContextId ?? undefined,
+        });
 
         if (interruptSignal.aborted) {
           await exitInterrupted();
         }
 
         if (outputFormat === "stream-json") {
-          emitLocalToolReturns(executedResults, sessionId);
+          emitLocalToolReturns(results, sessionId);
         }
 
-        currentInput = responseState.prepare(
-          executedResults,
-          !autoDenied.some(
-            ({ permission }) =>
-              permission.decision === "ask" ||
-              permission.decision === "alwaysAsk",
+        currentInput = runLimits.recordToolResults(
+          decisions,
+          results,
+          responseState.prepare(
+            results,
+            !autoDenied.some(
+              ({ permission }) =>
+                permission.decision === "ask" ||
+                permission.decision === "alwaysAsk",
+            ),
           ),
         );
         continue;
