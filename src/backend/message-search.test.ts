@@ -93,7 +93,7 @@ describe("message search backend routing", () => {
             ],
             api: "openai-responses",
             provider: "openai",
-            model: "gpt-5-mini",
+            model: "gpt-5.4-mini",
             responseId: "summary-response",
             usage: emptyLocalUsage(),
             stopReason: "stop",
@@ -102,7 +102,7 @@ describe("message search backend routing", () => {
       });
       const agent = await backend.createAgent({
         name: "Compaction Search Agent",
-        model: "openai/gpt-5-mini",
+        model: "openai/gpt-5.4-mini",
       } as AgentCreateBody);
       const conversation = await backend.createConversation({
         agent_id: agent.id,
