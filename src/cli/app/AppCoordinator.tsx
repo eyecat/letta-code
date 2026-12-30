@@ -274,7 +274,7 @@ function buildStartupCommandHints(options: {
     ? [
         "→ **/agents**    list all agents",
         "→ **/resume**    browse all conversations",
-        "→ **/new**       start a new conversation",
+        "→ **/new**       start a new conversation (cheaper for an unrelated task)",
         "→ **/init**      initialize your agent's memory",
       ]
     : isPinned
